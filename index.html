@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fossil TCG</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<style>
+/* Layout: header, four tabs, one column of dig-site panels. Cards are specimen slabs. */
+:root{--bg:#dfe5e4;--panel:#f6f8f7;--ink:#15262b;--dim:#53696d;--line:#b9c8c7;--amber:#b4630a;--on-amber:#fff;--bad:#a92f2f;--good:#1d7550;
+--common:#66777b;--uncommon:#1d7550;--rare:#1f5fa8;--apex:#a92f2f;--primal:#7a3fa6;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:Figtree,system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a1d;--panel:#182a2e;--ink:#e6efed;--dim:#93aaad;--line:#2d464b;--amber:#f0a132;--on-amber:#1c1000;--bad:#f27b72;--good:#5fd09c;
+--common:#93a6aa;--uncommon:#5fd09c;--rare:#6fb0f5;--apex:#f27b72;--primal:#c58cf0;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+main,header{max-width:1120px;margin:0 auto;padding-inline:16px}
+header{padding-top:20px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start;margin-top:16px}
+.layout>div{min-width:0}.layout nav{margin-top:0}
+aside{position:sticky;top:16px;margin:0}
+aside ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+aside li{border:2px solid var(--primal);border-radius:8px;padding:8px 10px;font-weight:600;line-height:1.25}
+aside li b{display:block;font:800 1.3rem var(--display);color:var(--primal)}
+aside li.gone{border-style:dashed;opacity:.55}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;grid-row:1;padding:10px}aside ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}aside li{font-size:.7rem;padding:6px;overflow-wrap:anywhere}aside li b{font-size:1rem}}
+.egg{width:150px;margin-inline:auto;display:block}.egg.hatching{animation:wobble 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wobble{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-6deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+.stars{color:var(--amber);font-size:1.5rem;letter-spacing:3px}.list .stars{font-size:1rem}
+#banner{position:sticky;top:8px;max-width:640px;width:calc(100% - 32px);margin:8px auto 0;z-index:9;background:var(--amber);color:var(--on-amber);border-radius:12px;padding:16px 20px;text-align:center;box-shadow:0 12px 40px #0008;animation:drop .4s ease-out}
+#banner p{margin:6px 0 10px;font:800 1.5rem/1.25 var(--display);overflow-wrap:anywhere}#banner button{color:var(--ink)}
+@keyframes drop{from{transform:translateY(-40px)}to{transform:none}}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,8vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--dim);display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:4px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:16px 0;border-bottom:3px solid var(--line)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 14px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+nav button{border:0;background:none;border-radius:6px 6px 0 0;padding:10px 2px;color:var(--dim)}
+nav button[aria-selected=true]{background:var(--amber);color:var(--on-amber)}
+.primary{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.panel>*+*{margin-top:12px}.center{text-align:center}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.center .row{justify-content:center}
+input,select{background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:9px;width:100%;min-width:0}
+label{display:block;font-weight:600}
+.pack{width:190px;aspect-ratio:5/7;margin:0 auto;border-radius:10px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:#fff3dc;border:0;
+background:repeating-linear-gradient(172deg,#6d3a12 0 22px,#8a4c17 22px 40px,#a9641f 40px 52px,#4f2a10 52px 78px);box-shadow:0 10px 24px #0005}
+.pack b{font:800 1.7rem/1 var(--display);text-shadow:0 2px 6px #000a}.pack span{text-shadow:0 1px 4px #000}
+.pack:not(:disabled):hover{transform:rotate(-2deg) scale(1.03)}.pack{transition:transform .15s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card{--r:var(--common);position:relative;border:3px solid var(--r);border-radius:10px;background:var(--panel);padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;min-width:0;width:100%}
+.uncommon{--r:var(--uncommon)}.rare{--r:var(--rare)}.apex{--r:var(--apex)}.primal{--r:var(--primal)}
+.apex,.primal{box-shadow:0 0 14px var(--r)}
+.art{position:relative;aspect-ratio:4/3;border-radius:5px;overflow:hidden;background:repeating-linear-gradient(168deg,color-mix(in srgb,var(--r) 34%,var(--panel)) 0 11px,color-mix(in srgb,var(--r) 18%,var(--panel)) 11px 23px)}
+.art svg,.art img{position:absolute;inset:0;width:100%;height:100%}.art img{object-fit:cover}
+.card h3{font-size:.95rem;overflow-wrap:anywhere}.card small{color:var(--dim);line-height:1.3;font-size:.76rem;flex:1}
+.stats{display:flex;justify-content:space-between;font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums}
+.tag{color:var(--r);text-transform:capitalize;font-size:.76rem;font-weight:600;display:flex;justify-content:space-between}
+.count{position:absolute;top:-8px;right:-6px;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px;font-size:.8rem;font-weight:600}
+.missing{opacity:.45;border-style:dashed;box-shadow:none}
+.back{aspect-ratio:5/8;border:3px solid var(--line);cursor:pointer;display:grid;place-items:center;font:800 1.1rem var(--display);color:#fff3dc;background:repeating-linear-gradient(172deg,#6d3a12 0 14px,#8a4c17 14px 28px)}
+.flip{animation:flip .35s ease-out}@keyframes flip{from{transform:rotateY(85deg)}to{transform:none}}
+.bar{height:20px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bad);transition:width .3s}.bar.team i{background:var(--good)}
+.clock{font:800 2.6rem/1 var(--display);font-variant-numeric:tabular-nums}
+.boss{max-width:250px;margin-inline:auto}
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team .card{padding:4px}.team .card h3{font-size:.74rem}.team .card small,.team .tag span+span{display:none}.team .stats{flex-wrap:wrap;font-size:.7rem}
+#attack{width:100%;font:800 1.5rem var(--display);padding:16px}
+.list{list-style:none;padding:0;margin-bottom:0}.list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:8px}.dot.on{background:var(--good)}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;font-weight:600;z-index:5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="banner" role="alert" hidden><b>Message from the owner</b><p></p><button data-act="dismiss">Close</button></div>
+<header>
+  <h1>Fossil TCG</h1>
+  <div class="sub"><span>Set 1: Primal Dawn</span><span id="left"></span><span id="who"></span></div>
+</header>
+<main>
+  <div id="practice" class="panel" hidden style="margin-top:16px"><b>Preview mode.</b> This is a one-player demo saved only in this browser, so you can try the Admin tab. Follow SETUP.md for Google sign-in and online play.
+    <div class="row"><button id="reset">Reset preview</button></div></div>
+  <div id="signin" class="panel center" hidden style="margin-top:16px"><h2>Join the dig</h2><p class="dim">Your cards are saved to your Google account.</p><div class="row"><button class="primary" data-act="google">Sign in with Google</button></div></div>
+  <form id="join" class="panel" hidden style="margin-top:16px">
+    <h2>Make your player</h2>
+    <label>Group code<input id="code" required autocomplete="off"></label>
+    <label>Nickname<input id="name" required minlength="2" maxlength="16" autocomplete="nickname"></label>
+    <p class="dim">Friends see your nickname, not your email.</p>
+    <div class="row"><button class="primary">Start playing</button><button type="button" data-act="out">Use a different Google account</button></div>
+  </form>
+  <div id="game" class="layout" hidden>
+    <div>
+      <nav role="tablist"></nav>
+      <section id="packs"></section>
+      <section id="raid"></section>
+      <section id="collection"></section>
+      <section id="friends"></section>
+      <section id="admin">
+        <form id="f-msg" class="panel"><h2>Send a message</h2><label>Shows on everyone’s screen for 60 seconds<input id="a-text" maxlength="200" required></label>
+          <div class="row"><button class="primary">Send</button><button type="button" data-act="unsay">Take down</button></div></form>
+        <form id="f-raid" class="panel"><h2>Schedule a raid</h2><div class="fields">
+          <label>Stars<select id="a-stars"><option value="1">1 star</option><option value="2">2 stars</option><option value="3" selected>3 stars</option><option value="4">4 stars</option><option value="5">5 stars</option></select></label>
+          <label>Boss<select id="a-boss"></select></label>
+          <label>Hatches in (minutes)<input id="a-wait" type="number" min="0" max="43200" value="5" required></label>
+          <label>Or at this time<input id="a-at" type="datetime-local"></label>
+          <label>Raid lasts (minutes)<input id="a-len" type="number" min="1" max="60" value="10" required></label></div>
+          <button class="primary">Place egg</button><div id="a-raids"></div></form>
+        <form id="f-give" class="panel"><h2>Give out packs</h2><p class="dim" id="a-free"></p><div class="fields">
+          <label>To<select id="a-who"></select></label>
+          <label>Packs each<input id="a-count" type="number" min="1" max="50" value="1" required></label></div>
+          <button class="primary">Give packs</button></form>
+      </section>
+    </div>
+    <aside class="panel" aria-label="Primals left"></aside>
+  </div>
+  <p id="loading" class="panel" style="margin-top:16px">Loading the dig site…</p>
+</main>
+<div id="msg" role="status" hidden></div>
+<script src="config.js"></script>
+<script>
+const CARDS = [{"id":"C001","name":"Compsognathus","role":"Tiny + cheap","rarity":"common","hp":35,"atk":12},{"id":"C002","name":"Coelophysis","role":"Fast, low damage","rarity":"common","hp":40,"atk":13},{"id":"C003","name":"Protoceratops","role":"Small defender","rarity":"common","hp":70,"atk":10},{"id":"C004","name":"Lesothosaurus","role":"Quick attacker","rarity":"common","hp":40,"atk":17},{"id":"C005","name":"Hypsilophodon","role":"Evasive","rarity":"common","hp":55,"atk":12},{"id":"C006","name":"Psittacosaurus","role":"Balanced","rarity":"common","hp":50,"atk":15},{"id":"C007","name":"Orodromeus","role":"Speed","rarity":"common","hp":45,"atk":14},{"id":"C008","name":"Heterodontosaurus","role":"Cheap attacker","rarity":"common","hp":40,"atk":18},{"id":"C009","name":"Dryosaurus","role":"Fast","rarity":"common","hp":45,"atk":15},{"id":"C010","name":"Eoraptor","role":"Early-game","rarity":"common","hp":45,"atk":15},{"id":"C011","name":"Mussaurus","role":"Low damage, high HP","rarity":"common","hp":80,"atk":9},{"id":"C012","name":"Plateosaurus","role":"Basic balanced","rarity":"common","hp":60,"atk":15},{"id":"C013","name":"Scutellosaurus","role":"Defensive","rarity":"common","hp":70,"atk":11},{"id":"C014","name":"Microraptor","role":"Small + flying ability","rarity":"common","hp":40,"atk":16},{"id":"C015","name":"Ornitholestes","role":"Quick attacker","rarity":"common","hp":45,"atk":18},{"id":"C016","name":"Mononykus","role":"Weird little specialist","rarity":"common","hp":50,"atk":14},{"id":"C017","name":"Shuvuuia","role":"Speed/effect","rarity":"common","hp":45,"atk":14},{"id":"C018","name":"Oviraptor","role":"Trick-based","rarity":"common","hp":50,"atk":15},{"id":"C019","name":"Psittacosaurus","role":"Defensive/support","rarity":"common","hp":65,"atk":11},{"id":"C020","name":"Archaeoceratops","role":"Small defender","rarity":"common","hp":70,"atk":10},{"id":"C021","name":"Gasosaurus","role":"Low-level carnivore","rarity":"common","hp":55,"atk":18},{"id":"C022","name":"Segisaurus","role":"Cheap carnivore","rarity":"common","hp":40,"atk":17},{"id":"C023","name":"Liliensternus","role":"Mid-low attacker","rarity":"common","hp":55,"atk":19},{"id":"C024","name":"Elaphrosaurus","role":"Speed","rarity":"common","hp":45,"atk":14},{"id":"C025","name":"Masiakasaurus","role":"Special attack","rarity":"common","hp":45,"atk":19},{"id":"C026","name":"Nothosaurus*","role":"Water creature","rarity":"common","hp":55,"atk":15},{"id":"C027","name":"Tanystropheus*","role":"Water creature","rarity":"common","hp":60,"atk":14},{"id":"C028","name":"Sinosauropteryx","role":"Quick attacker","rarity":"common","hp":40,"atk":17},{"id":"C029","name":"Anchiornis","role":"Evasion","rarity":"common","hp":50,"atk":12},{"id":"C030","name":"Caudipteryx","role":"Utility","rarity":"common","hp":55,"atk":13},{"id":"U001","name":"Compsognathus","role":"Tiny + cheap","rarity":"uncommon","hp":47,"atk":16},{"id":"U002","name":"Coelophysis","role":"Fast, low damage","rarity":"uncommon","hp":54,"atk":18},{"id":"U003","name":"Protoceratops","role":"Small defender","rarity":"uncommon","hp":94,"atk":14},{"id":"U004","name":"Lesothosaurus","role":"Quick attacker","rarity":"uncommon","hp":54,"atk":23},{"id":"U005","name":"Hypsilophodon","role":"Evasive","rarity":"uncommon","hp":74,"atk":16},{"id":"U006","name":"Psittacosaurus","role":"Balanced","rarity":"uncommon","hp":68,"atk":20},{"id":"U007","name":"Orodromeus","role":"Speed","rarity":"uncommon","hp":61,"atk":19},{"id":"U008","name":"Heterodontosaurus","role":"Cheap attacker","rarity":"uncommon","hp":54,"atk":24},{"id":"U009","name":"Dryosaurus","role":"Fast","rarity":"uncommon","hp":61,"atk":20},{"id":"U010","name":"Eoraptor","role":"Early-game","rarity":"uncommon","hp":61,"atk":20},{"id":"U011","name":"Mussaurus","role":"Low damage, high HP","rarity":"uncommon","hp":108,"atk":12},{"id":"U012","name":"Plateosaurus","role":"Basic balanced","rarity":"uncommon","hp":81,"atk":20},{"id":"U013","name":"Scutellosaurus","role":"Defensive","rarity":"uncommon","hp":94,"atk":15},{"id":"U014","name":"Microraptor","role":"Small + flying ability","rarity":"uncommon","hp":54,"atk":22},{"id":"U015","name":"Ornitholestes","role":"Quick attacker","rarity":"uncommon","hp":61,"atk":24},{"id":"U016","name":"Mononykus","role":"Weird little specialist","rarity":"uncommon","hp":68,"atk":19},{"id":"U017","name":"Shuvuuia","role":"Speed/effect","rarity":"uncommon","hp":61,"atk":19},{"id":"U018","name":"Oviraptor","role":"Trick-based","rarity":"uncommon","hp":68,"atk":20},{"id":"U019","name":"Psittacosaurus","role":"Defensive/support","rarity":"uncommon","hp":88,"atk":15},{"id":"U020","name":"Archaeoceratops","role":"Small defender","rarity":"uncommon","hp":94,"atk":14},{"id":"U021","name":"Gasosaurus","role":"Low-level carnivore","rarity":"uncommon","hp":74,"atk":24},{"id":"U022","name":"Segisaurus","role":"Cheap carnivore","rarity":"uncommon","hp":54,"atk":23},{"id":"U023","name":"Liliensternus","role":"Mid-low attacker","rarity":"uncommon","hp":74,"atk":26},{"id":"U024","name":"Elaphrosaurus","role":"Speed","rarity":"uncommon","hp":61,"atk":19},{"id":"U025","name":"Masiakasaurus","role":"Special attack","rarity":"uncommon","hp":61,"atk":26},{"id":"U026","name":"Nothosaurus*","role":"Water creature","rarity":"uncommon","hp":74,"atk":20},{"id":"U027","name":"Tanystropheus*","role":"Water creature","rarity":"uncommon","hp":81,"atk":19},{"id":"U028","name":"Sinosauropteryx","role":"Quick attacker","rarity":"uncommon","hp":54,"atk":23},{"id":"U029","name":"Anchiornis","role":"Evasion","rarity":"uncommon","hp":68,"atk":16},{"id":"U030","name":"Caudipteryx","role":"Utility","rarity":"uncommon","hp":74,"atk":18},{"id":"R01","name":"Ankylosaurus","role":"Huge defense + devastating tail","rarity":"rare","hp":190,"atk":34},{"id":"R02","name":"Stegosaurus","role":"Powerful tail spikes","rarity":"rare","hp":140,"atk":42},{"id":"R03","name":"Allosaurus","role":"Strong, reliable carnivore","rarity":"rare","hp":130,"atk":45},{"id":"R04","name":"Megalosaurus","role":"Old-school heavyweight","rarity":"rare","hp":150,"atk":40},{"id":"R05","name":"Styracosaurus","role":"Heavy defensive attacker","rarity":"rare","hp":170,"atk":38},{"id":"R06","name":"Pachyrhinosaurus","role":"Charge attacks","rarity":"rare","hp":140,"atk":42},{"id":"R07","name":"Therizinosaurus","role":"MASSIVE claw damage","rarity":"rare","hp":120,"atk":55},{"id":"R08","name":"Utahraptor","role":"Powerful raptor with combo potential","rarity":"rare","hp":100,"atk":50},{"id":"R09","name":"Acrocanthosaurus","role":"High-damage carnivore","rarity":"rare","hp":130,"atk":52},{"id":"R10","name":"Torvosaurus","role":"Heavy hitter","rarity":"rare","hp":140,"atk":50},{"id":"R11","name":"Saurophaganax","role":"Huge attack, expensive to use","rarity":"rare","hp":120,"atk":56},{"id":"R12","name":"Euoplocephalus","role":"Defensive beast","rarity":"rare","hp":185,"atk":33},{"id":"R13","name":"Deinocheirus","role":"Weird jack-of-all-trades","rarity":"rare","hp":150,"atk":44},{"id":"R14","name":"Megaraptor","role":"Fast + high attack","rarity":"rare","hp":105,"atk":52},{"id":"R15","name":"Albertosaurus","role":"Balanced high-tier carnivore","rarity":"rare","hp":135,"atk":46},{"id":"A01","name":"Tyrannosaurus rex","role":"Massive damage + devastating bite","rarity":"apex","hp":220,"atk":90},{"id":"A02","name":"Spinosaurus","role":"Powerful attacks + water advantage","rarity":"apex","hp":220,"atk":85},{"id":"A03","name":"Giganotosaurus","role":"Extremely high raw damage","rarity":"apex","hp":200,"atk":98},{"id":"A04","name":"Carcharodontosaurus","role":"Heavy bleeding-style damage over turns","rarity":"apex","hp":210,"atk":86},{"id":"A05","name":"Mapusaurus","role":"Combo attacks that get stronger with consecutive hits","rarity":"apex","hp":200,"atk":84},{"id":"A06","name":"Triceratops","role":"Huge charge attack + strong defense","rarity":"apex","hp":280,"atk":75},{"id":"A07","name":"Argentinosaurus","role":"ABSURD HP + powerful stomp, but slow","rarity":"apex","hp":380,"atk":60},{"id":"P01","name":"Primal Tyrannosaurus rex","role":"Insane bite damage","rarity":"primal","hp":320,"atk":140},{"id":"P02","name":"Primal Spinosaurus","role":"Huge damage + water bonus","rarity":"primal","hp":330,"atk":132},{"id":"P03","name":"Primal Giganotosaurus","role":"ABSURD raw damage + devastating finishing attack","rarity":"primal","hp":300,"atk":150}];
+const BY = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const KIND = ['common','uncommon','rare','apex','primal']; // boss rarity for 1 to 5 stars
+const CFG = window.FOSSIL_CONFIG || {};
+const ONLINE = !!(CFG.supabaseUrl && CFG.supabaseKey);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch{return this[k]||null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch{this[k]=v}},
+  del(k){try{localStorage.removeItem(k)}catch{}delete this[k]}
+};
+
+/* ---------- online backend: Google sign-in through Supabase ---------- */
+const BASE = (CFG.supabaseUrl || '').replace(/\/+$/,'');
+const session = () => { try { return JSON.parse(store.get('ft-session')) } catch { return null } };
+const keep = s => store.set('ft-session', JSON.stringify({access:s.access_token, refresh:s.refresh_token, until:Date.now() + 1000*(+s.expires_in || 3600)}));
+const googleSignIn = () => { location.href = BASE + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname); };
+let authError = '';
+if (ONLINE){ // coming back from Google
+  const h = new URLSearchParams(location.hash.slice(1) || location.search);
+  if (h.get('access_token')) keep(Object.fromEntries(h));
+  authError = h.get('error_description') || '';
+  if (h.get('access_token') || h.get('error')) history.replaceState(null, '', location.pathname);
+}
+let renewing = null;
+function renew(){
+  return renewing ||= (async () => {
+    const s = session(); if (!s) return null;
+    const r = await fetch(BASE + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey}, body:JSON.stringify({refresh_token:s.refresh})});
+    if (r.status >= 400 && r.status < 500){ if (session()?.refresh === s.refresh) store.del('ft-session'); return session(); }
+    if (!r.ok) throw new Error('Can’t reach the sign-in server.');
+    keep(await r.json()); return session();
+  })().finally(() => renewing = null);
+}
+async function rpc(fn, body = {}, retried){
+  let s = session(); if (s && s.until - Date.now() < 60000) s = await renew();
+  if (!s) return {error:'signed-out'};
+  const r = await fetch(BASE + '/rest/v1/rpc/' + fn, {method:'POST', headers:{'Content-Type':'application/json', apikey:CFG.supabaseKey, Authorization:'Bearer ' + s.access}, body:JSON.stringify(body)});
+  if (r.status === 401 && !retried){ await renew(); return rpc(fn, body, true); }
+  if (!r.ok) throw new Error('The game server said no (' + r.status + ').');
+  return r.json();
+}
+const online = {
+  state:() => rpc('ft_state'),
+  join:(c,n) => rpc('ft_join',{p_code:c,p_name:n}),
+  open:() => rpc('ft_open_pack'),
+  attack:(raid,team) => rpc('ft_attack',{p_raid:raid,p_team:team}),
+  give:(who,n) => rpc('ft_admin_give',{p_player:who||null,p_count:n}),
+  schedule:(stars,boss,starts,mins) => rpc('ft_admin_raid',{p_stars:stars,p_boss:boss,p_starts:starts,p_minutes:mins}),
+  cancel:id => rpc('ft_admin_cancel',{p_raid:id}),
+  message:text => rpc('ft_admin_message',{p_text:text})
+};
+
+/* ---------- preview backend (one player who is also the owner, this browser only) ---------- */
+const shuffle = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+const ids = r => CARDS.filter(c => c.rarity===r).map(c => c.id);
+function printRun(){ // 50 packs; back cards: one of each Primal, 6 Apex, 41 Rare
+  const rares = shuffle(ids('rare'));
+  const backs = shuffle([...ids('primal'), ...shuffle(ids('apex')).slice(0,6), ...Array.from({length:41},(_,i)=>rares[i%rares.length])]);
+  let c, u;
+  return backs.map((b,i) => { if (i%6===0) c = shuffle(ids('common')); if (i%15===0) u = shuffle(ids('uncommon'));
+    return [...c.slice(i%6*5, i%6*5+5), ...u.slice(i%15*2, i%15*2+2), b]; });
+}
+const weekStart = t => { const d = new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7); return d.getTime(); };
+const fresh = () => ({run:printRun(), opened:0, mine:{}, lastOpen:0, bonus:0, raids:[], nextId:1, trophies:[], message:null});
+let P; try { P = JSON.parse(store.get('ft-preview')); } catch {} P = P && P.run ? P : fresh();
+const save = () => store.set('ft-preview', JSON.stringify(P));
+function localState(){
+  const t = Date.now(), live = P.raids.filter(r => r.endsAt > t).sort((a,b) => (a.wonAt<t-30000?1:0)-(b.wonAt<t-30000?1:0) || a.startsAt-b.startsAt);
+  const r = live[0], next = new Date(weekStart(t)); next.setDate(next.getDate()+7);
+  const unopened = P.run.slice(P.opened).flat();
+  return {now:t, me:{name:'You', bonus:P.bonus, admin:true}, packs:{total:50, left:50-P.opened, owed:P.bonus},
+    openedThisWeek:P.lastOpen>=weekStart(t), nextPackAt:next.getTime(),
+    primals:ids('primal').map(id => ({id, left:unopened.filter(c=>c===id).length})),
+    collection:P.mine, trophies:P.trophies,
+    raid:r ? {...r, raiders:r.mine?[{name:'You',damage:r.mine.damage}]:[]} : null,
+    upcoming:live.slice(1).filter(x => !x.wonAt), message:P.message && P.message.until>t ? P.message : null,
+    friends:[{id:'me', bonus:P.bonus, name:'You', online:true, cards:Object.keys(P.mine).length, wins:P.trophies.length}]};
+}
+const done = extra => { save(); return {...extra, state:localState()}; };
+const practice = {
+  async state(){ return localState(); },
+  async open(){
+    if (P.opened >= 50) return {error:'Primal Dawn is sold out.'};
+    const used = P.lastOpen >= weekStart(Date.now());
+    if (!used && 50-P.opened > P.bonus) P.lastOpen = Date.now();
+    else if (P.bonus > 0) P.bonus--;
+    else return {error:'You already opened your pack this week.'};
+    const cards = P.run[P.opened++]; cards.forEach(c => P.mine[c] = (P.mine[c]||0)+1);
+    return done({number:P.opened, cards});
+  },
+  async give(_, n){
+    const free = 50-P.opened-P.bonus;
+    if (!(n>=1 && n<=50)) return {error:'Give 1 to 50 packs.'};
+    if (n > free) return {error:`Only ${free} packs are free to give.`};
+    P.bonus += n; return done({});
+  },
+  async schedule(stars, boss, starts, mins){
+    const t = Date.now(), at = starts ? Date.parse(starts) : t;
+    if (!(mins>=1 && mins<=60)) return {error:'A raid lasts 1 to 60 minutes.'};
+    if (at < t-120000) return {error:'That time has already passed.'};
+    const startsAt = Math.max(at,t), endsAt = startsAt + mins*60000;
+    if (P.raids.some(r => !r.wonAt && r.endsAt>startsAt && r.startsAt<endsAt)) return {error:'Another raid is already set for that time.'};
+    const pool = ids(KIND[stars-1]), hp = [600,2000,6000,8000,12000][stars-1]; // top levels are weaker here: preview is solo
+    P.raids.push({id:P.nextId++, stars, boss:boss || pool[Math.random()*pool.length|0], startsAt, endsAt, hp, maxHp:hp, mine:null});
+    return done({});
+  },
+  async cancel(id){ P.raids = P.raids.filter(r => r.id!==id || r.wonAt); return done({}); },
+  async message(text){ text = text.trim(); P.message = text ? {id:Date.now(), text, until:Date.now()+60000} : null; return done({}); },
+  async attack(id, team){
+    const t = Date.now(), r = P.raids.find(x => x.id===id);
+    if (!r || t>=r.endsAt) return {error:'The raid is over.'};
+    if (t<r.startsAt) return {error:'The egg has not hatched yet.'};
+    if (r.hp<=0) return {error:'The boss is already defeated.'};
+    if (!r.mine){ const hp = team.reduce((s,c)=>s+BY[c].hp,0); r.mine = {team, teamHp:hp, teamMax:hp, faintedUntil:0, damage:0, last:0}; }
+    const m = r.mine;
+    if (m.faintedUntil>t) return {error:'Your team is still recovering.'};
+    if (t-m.last<1400) return {error:'Too fast.'};
+    if (m.teamHp<=0) m.teamHp = m.teamMax;
+    const dealt = Math.min(r.hp, Math.round(m.team.reduce((s,c)=>s+BY[c].atk,0)*(.85+Math.random()*.3)));
+    r.hp -= dealt; m.damage += dealt; m.last = t;
+    const taken = r.hp<=0 ? 0 : Math.round([8,12,16,22,34][r.stars-1]*(.75+Math.random()*.5));
+    m.teamHp = Math.max(0, m.teamHp-taken); m.faintedUntil = m.teamHp ? 0 : t+15000;
+    if (r.hp<=0){ r.wonAt = t; P.trophies.push(r.boss); }
+    return done({dealt, taken});
+  }
+};
+const api = ONLINE ? online : practice;
+
+/* ---------- screen ---------- */
+let S = null, skew = 0, tab = location.hash.slice(1), reveal = null, picks = null, filter = 'all', busy = false, cooling = 0, needJoin = false, closed = 0;
+const TABS = {packs:'Packs', raid:'Raid', collection:'Cards', friends:'Friends', admin:'Admin'};
+if (!TABS[tab]) tab = 'packs';
+const now = () => Date.now() + skew;
+const mmss = ms => { const s = Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+let msgTimer;
+function say(text){ $('#msg').textContent = text; $('#msg').hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(()=>$('#msg').hidden=true, 3500); }
+
+function spiral(){ let d='M40 30'; for (let a=0;a<19;a+=.25){const r=1+a*1.15; d+=`L${(40+r*Math.cos(a)).toFixed(1)} ${(30+r*Math.sin(a)).toFixed(1)}`} return d; }
+const SPIRAL = `<svg viewBox="0 0 80 60" aria-hidden="true"><path d="${spiral()}" fill="none" stroke="var(--r)" stroke-width="2.2"/></svg>`;
+function cardHTML(id, count, missing, attrs=''){
+  const c = BY[id];
+  return `<div class="card ${c.rarity}${missing?' missing':''}" ${attrs}>${count>1?`<span class="count">×${count}</span>`:''}
+  <div class="art">${SPIRAL}${missing?'':`<img src="art/${c.id}.png" alt="" onerror="this.remove()">`}</div>
+  <div class="tag"><span>${c.rarity}</span><span>${c.id}</span></div><h3>${esc(c.name)}</h3><small>${esc(c.role)}</small>
+  <div class="stats"><span>HP ${c.hp}</span><span>ATK ${c.atk}</span></div></div>`;
+}
+const put = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
+
+function renderPacks(){
+  let h;
+  if (reveal){
+    const done = reveal.shown.every(Boolean);
+    h = `<div class="panel"><h2>Pack ${reveal.number}</h2><p class="dim">Tap each card to dig it up. The best one is at the back.</p>
+    <div class="grid">${reveal.cards.map((c,i)=> reveal.shown[i] ? cardHTML(c,1,false,i===reveal.last?'data-flip':'') : `<button class="back" data-i="${i}" aria-label="Reveal card ${i+1}">${i+1}</button>`).join('')}</div>
+    <div class="row">${done?'<button class="primary" data-act="done">Done</button>':'<button data-act="all">Reveal all</button>'}</div></div>`;
+  } else {
+    const out = S.packs.left===0, weekly = !S.openedThisWeek && S.packs.left > S.packs.owed, gifts = S.me.bonus, can = !out && (weekly || gifts>0);
+    const title = out ? 'Sold out' : weekly ? 'Your weekly pack is ready' : gifts ? `You have ${gifts} gift pack${gifts>1?'s':''}`
+      : S.openedThisWeek ? 'Next weekly pack in <span data-until="'+S.nextPackAt+'"></span>' : 'The last packs are saved as gifts';
+    h = `<div class="panel center"><button class="pack" data-act="open" ${can?'':'disabled'}><b>Primal<br>Dawn</b><span>8 cards</span></button>
+    <h2>${title}</h2><p class="dim">${out?'All 50 packs have been opened.':weekly&&gifts?`Plus ${gifts} gift pack${gifts>1?'s':''} waiting.`:can?'Tap the pack to open it. It’s free.':'Only 50 packs exist in this set.'}</p></div>`;
+  }
+  put($('#packs'), h);
+  const f = $('#packs [data-flip]'); if (f && reveal.last!=null){ f.classList.add('flip'); reveal.last = null; }
+}
+function owned(){ return Object.entries(S.collection).flatMap(([id,n]) => Array(Math.min(n,3)).fill(id)).sort((a,b)=>BY[b].atk-BY[a].atk||a.localeCompare(b)); }
+const stars = n => `<span class="stars" aria-label="${n} star raid">${'★'.repeat(n)}</span>`;
+const eggHTML = (n, soon) => `<svg class="egg${soon?' hatching':''}" style="--r:var(--${KIND[n-1]})" viewBox="0 0 100 124" role="img" aria-label="Raid egg">
+  <path d="M50 4C24 4 8 48 8 76c0 28 19 44 42 44s42-16 42-44C92 48 76 4 50 4Z" fill="var(--panel)" stroke="var(--r)" stroke-width="4"/>
+  <g fill="var(--r)"><ellipse cx="34" cy="42" rx="9" ry="12"/><ellipse cx="68" cy="58" rx="12" ry="9"/><ellipse cx="38" cy="86" rx="13" ry="10"/><ellipse cx="67" cy="98" rx="6" ry="7"/><ellipse cx="58" cy="25" rx="5" ry="6"/></g></svg>`;
+const when = ms => new Date(ms).toLocaleString([], {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+function renderRaid(){
+  const R = S.raid, t = now(); let h = '';
+  if (!R) h = `<div class="panel center"><h2>No raid eggs right now</h2><p class="dim">An egg shows up here when the owner schedules a raid.</p></div>`;
+  else {
+    const hatched = t >= R.startsAt && R.boss, beaten = R.hp<=0, over = t >= R.endsAt, mine = R.mine;
+    if (!hatched) h = `<div class="panel center">${eggHTML(R.stars, R.startsAt-t < 60000)}<div>${stars(R.stars)}</div><h2>${R.stars}-star egg</h2>
+      <div class="clock" data-until="${R.startsAt}"></div><p class="dim">until it hatches, ${when(R.startsAt)}</p></div>`;
+    else h = `<div class="panel center">${stars(R.stars)}<h2>${beaten?BY[R.boss].name+' is defeated':over?'Time is up':'Raid on now'}</h2>
+      ${beaten||over?'':`<div class="clock" data-until="${R.endsAt}"></div><p class="dim">left to defeat it together</p>`}
+      <div class="boss">${cardHTML(R.boss,1,false)}</div>
+      <div class="bar" aria-label="Boss health"><i style="width:${100*Math.max(0,R.hp)/R.maxHp}%"></i></div><b id="bosshp">${Math.max(0,R.hp)} / ${R.maxHp} HP</b></div>`;
+    const have = owned();
+    if (have.length < 3) h += `<div class="panel">Open a pack to build a raid team.</div>`;
+    else if (hatched && !beaten && !over){
+      if (mine){
+        const down = mine.faintedUntil > t, hp = !down && mine.teamHp<=0 ? mine.teamMax : mine.teamHp;
+        h += `<div class="panel"><div class="team">${mine.team.map(c=>cardHTML(c,1,false)).join('')}</div>
+        <div class="bar team" aria-label="Team health"><i style="width:${100*hp/mine.teamMax}%"></i></div><div>Team HP ${hp} / ${mine.teamMax}. Your damage: ${mine.damage}</div>
+        <button id="attack" class="primary" data-act="attack" ${down||cooling>Date.now()?'disabled':''}>${down?'Recovering <span data-until="'+mine.faintedUntil+'"></span>':'Attack'}</button></div>`;
+      } else {
+        if (!picks || picks.some(c=>have.filter(x=>x===c).length < picks.filter(x=>x===c).length)) picks = have.slice(0,3);
+        const uniq = [...new Set(have)];
+        h += `<div class="panel"><h3>Pick your team</h3><p class="dim">It is locked in for this raid after your first attack.</p>
+        <div class="team">${picks.map((p,i)=>`<select data-slot="${i}" aria-label="Team card ${i+1}">${uniq.map(c=>`<option value="${c}" ${c===p?'selected':''}>${esc(BY[c].name)} (${c}) ATK ${BY[c].atk} HP ${BY[c].hp}</option>`).join('')}</select>`).join('')}</div>
+        <div class="team">${picks.map(c=>cardHTML(c,1,false)).join('')}</div>
+        <button id="attack" class="primary" data-act="attack">Attack</button></div>`;
+      }
+    }
+    if (R.raiders && R.raiders.length) h += `<div class="panel"><h3>Raiders</h3><ul class="list">${R.raiders.map(p=>`<li><span>${esc(p.name)}</span><span>${p.damage} damage</span></li>`).join('')}</ul></div>`;
+  }
+  if (S.upcoming.length) h += `<div class="panel"><h3>Eggs coming up</h3><ul class="list">${S.upcoming.map(e=>`<li>${stars(e.stars)}<span>${when(e.startsAt)}</span></li>`).join('')}</ul></div>`;
+  // don't redraw while someone is choosing a card
+  if (!$('#raid').contains(document.activeElement) || document.activeElement.tagName!=='SELECT') put($('#raid'), h);
+}
+function options(el, list){ // refresh a dropdown without losing the choice
+  const html = list.map(([v,l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  if (el._h !== html){ const v = el.value; el._h = html; el.innerHTML = html; if (list.some(o=>o[0]===v)) el.value = v; }
+}
+function renderAdmin(){
+  options($('#a-boss'), [['','Surprise (random)'], ...ids(KIND[$('#a-stars').value-1]).map(id => [id, BY[id].name])]);
+  options($('#a-who'), [['','Everyone'], ...S.friends.map(f => [f.id, f.name + (f.bonus?` (${f.bonus} waiting)`:'')])]);
+  $('#a-free').textContent = `${Math.max(0,S.packs.left-S.packs.owed)} of the ${S.packs.left} remaining packs are free to give. Gifts come out of the same 50.`;
+  const all = [S.raid && S.raid.hp>0 ? S.raid : null, ...S.upcoming].filter(Boolean);
+  put($('#a-raids'), all.length ? `<ul class="list">${all.map(r=>`<li><span>${stars(r.stars)} ${r.boss?esc(BY[r.boss].name):''}, ${when(r.startsAt)}</span><button type="button" data-cancel="${r.id}">Cancel</button></li>`).join('')}</ul>` : '');
+}
+function renderCollection(){
+  const got = Object.keys(S.collection).length;
+  const list = CARDS.filter(c => filter==='all' || c.rarity===filter);
+  put($('#collection'), `<div class="panel"><h2>${got} of ${CARDS.length} cards found</h2>
+  <div class="row">${['all','common','uncommon','rare','apex','primal'].map(f=>`<button data-filter="${f}" class="${f===filter?'primary':''}">${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div>
+  ${S.trophies.length?`<p>Raid trophies: ${S.trophies.map(t=>esc(BY[t].name)).join(', ')}</p>`:''}</div>
+  <div class="grid">${list.map(c=>cardHTML(c.id,S.collection[c.id]||0,!S.collection[c.id])).join('')}</div><p></p>`);
+}
+function renderFriends(){
+  put($('#friends'), `<div class="panel"><h2>Players</h2><ul class="list">${S.friends.map(f=>`<li><span><i class="dot ${f.online?'on':''}" title="${f.online?'Online':'Offline'}"></i>${esc(f.name)}${f.online?' (online)':''}</span><span>${f.cards} cards, ${f.wins} raid wins</span></li>`).join('')}</ul>
+  ${ONLINE?'<button data-act="out">Sign out</button>':''}</div>`);
+}
+function tick(){ document.querySelectorAll('[data-until]').forEach(e => { const ms = e.dataset.until - now();
+  e.textContent = ms > 3600e3 ? `${Math.floor(ms/86400e3)}d ${Math.floor(ms/3600e3)%24}h` : mmss(ms); }); }
+function render(){
+  const signedOut = ONLINE && !session(), playing = !!S && !signedOut;
+  $('#signin').hidden = !signedOut; $('#join').hidden = signedOut || !needJoin; $('#game').hidden = !playing; $('#practice').hidden = ONLINE;
+  $('#loading').hidden = signedOut || needJoin || playing;
+  const m = playing && S.message && S.message.id!==closed && S.message.until>now() ? S.message : null;
+  $('#banner').hidden = !m; if (m) $('#banner p').textContent = m.text;
+  if (!playing){ $('#left').textContent = $('#who').textContent = ''; return; }
+  $('#left').textContent = `${S.packs.left} of ${S.packs.total} packs left`;
+  $('#who').textContent = ONLINE ? 'Playing as ' + S.me.name + (S.me.admin?' (owner)':'') : '';
+  if (tab==='admin' && !S.me.admin) tab = 'packs';
+  const hot = S.raid && S.raid.hp>0;
+  put($('nav'), Object.entries(TABS).filter(([k])=>k!=='admin'||S.me.admin).map(([k,v])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}">${v}${k==='raid'&&hot?' ●':''}</button>`).join(''));
+  for (const k in TABS) $('#'+k).hidden = k!==tab;
+  put($('aside'), `<h3>Primals left</h3><ul>${S.primals.map(p=>`<li class="${p.left?'':'gone'}"><b>${p.left} left</b>${esc(BY[p.id].name.replace('Primal ',''))}</li>`).join('')}</ul>`);
+  ({packs:renderPacks, raid:renderRaid, collection:renderCollection, friends:renderFriends, admin:renderAdmin})[tab]();
+  tick();
+}
+function take(s){ S = s; needJoin = false; skew = s.now - Date.now(); }
+function signOut(){ if (ONLINE) store.del('ft-session'); S = null; needJoin = false; reveal = null; picks = null; render(); }
+let loadedAt = 0, asking = false;
+async function refresh(){
+  if (busy || asking || (ONLINE && !session())) return render();
+  asking = true; const stamp = loadedAt;
+  try { const s = await api.state(); if (busy || stamp!==loadedAt) return;
+    if (s.error==='signed-out') return signOut();
+    if (s.error==='join'){ needJoin = true; S = null; } else take(s);
+    loadedAt = Date.now(); render(); }
+  catch { loadedAt = Date.now(); say('Can’t reach the game server. Retrying.'); $('#loading').textContent = 'Can’t reach the game server. Check config.js and your connection. If nobody has played for a week, the owner may need to resume the Supabase project.'; }
+  finally { asking = false; }
+}
+async function act(fn){
+  if (busy) return; busy = true;
+  try { const r = await fn(); if (r.error === 'signed-out') return signOut(); if (r.error) say(r.error); else { if (r.state){ take(r.state); loadedAt = Date.now(); } return r; } }
+  catch (e) { say(e.message || 'That didn’t work. Try again.'); }
+  finally { busy = false; }
+}
+const admin = async (fn, ok) => { if (await act(fn)){ say(ok); render(); return true; } };
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab){ tab = d.tab; try{history.replaceState(null,'','#'+tab)}catch{} render(); refresh(); }
+  else if (d.filter){ filter = d.filter; render(); }
+  else if (d.i){ reveal.shown[d.i] = true; reveal.last = +d.i; render(); }
+  else if (d.cancel) admin(()=>api.cancel(+d.cancel), 'Raid cancelled.');
+  else if (d.act==='all'){ reveal.shown.fill(true); render(); }
+  else if (d.act==='done'){ reveal = null; render(); }
+  else if (d.act==='google') googleSignIn();
+  else if (d.act==='out') signOut();
+  else if (d.act==='dismiss'){ closed = S.message?.id; render(); }
+  else if (d.act==='unsay') admin(()=>api.message(''), 'Message taken down.');
+  else if (d.act==='open'){ const r = await act(()=>api.open()); if (r) reveal = {number:r.number, cards:r.cards, shown:r.cards.map(()=>false)}; render(); }
+  else if (d.act==='attack'){
+    cooling = Date.now()+1600; b.disabled = true;
+    const r = await act(()=>api.attack(S.raid.id, S.raid.mine ? S.raid.mine.team : picks));
+    if (r) say(`You hit for ${r.dealt}${r.taken?` and took ${r.taken}`:''}.`);
+    render(); setTimeout(render, 1650);
+  }
+  else if (b.id==='reset'){ P = fresh(); save(); reveal = null; picks = null; closed = 0; refresh(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id==='a-stars') return renderAdmin();
+  const s = e.target.dataset.slot; if (s===undefined) return;
+  const next = [...picks]; next[s] = e.target.value;
+  if (next.filter(c=>c===e.target.value).length > (S.collection[e.target.value]||0)) say('You only have one of that card.'); else picks = next;
+  e.target.blur(); $('#raid')._h = null; render(); });
+$('#join').addEventListener('submit', async e => { e.preventDefault();
+  if (await act(()=>api.join($('#code').value, $('#name').value))) render(); });
+$('#f-msg').addEventListener('submit', async e => { e.preventDefault();
+  if (await admin(()=>api.message($('#a-text').value), 'Message sent.')) $('#a-text').value = ''; });
+$('#f-raid').addEventListener('submit', e => { e.preventDefault();
+  const at = $('#a-at').value, wait = +$('#a-wait').value;
+  const starts = at ? new Date(at).toISOString() : wait>0 ? new Date(now()+wait*60000).toISOString() : null;
+  admin(()=>api.schedule(+$('#a-stars').value, $('#a-boss').value, starts, +$('#a-len').value), 'Egg placed.').then(ok => { if (ok) $('#a-at').value = ''; }); });
+$('#f-give').addEventListener('submit', e => { e.preventDefault();
+  admin(()=>api.give($('#a-who').value, +$('#a-count').value), 'Packs given.'); });
+let phase = '';
+setInterval(() => {
+  if (!S) return; tick();
+  const R = S.raid, t = now();
+  // redraw the moment an egg hatches, a raid ends, a team recovers or a message expires
+  const p = [R && t>=R.startsAt, R && t>=R.endsAt, R?.mine && t>=R.mine.faintedUntil, S.message && t>=S.message.until].join();
+  if (p!==phase){ phase = p; render(); loadedAt = 0; }
+  const wait = tab==='raid' && R && t>=R.startsAt && t<R.endsAt && R.hp>0 ? 2000 : 4000;
+  if (!document.hidden && Date.now()-loadedAt > wait) refresh();
+}, 500);
+setInterval(() => { if (!S && !needJoin && (!ONLINE || session())) refresh(); }, 5000);
+if (authError) say('Google sign-in failed: ' + authError);
+render(); refresh();
+</script>
+</body>
+</html>
